@@ -1,0 +1,18 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Unpack
+        run: if ls *.zip >/dev/null 2>&1; then unzip -o "$(ls *.zip | head -1)"; fi
+      - name: Get three.js
+        run: curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o ordo-android/app/src/main/assets/three.min.js
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v5
+        with: {gradle-version: '8.7'}
+      - run: gradle -p ordo-android assembleDebug
+      - uses: actions/upload-artifact@v6
+        with: {name: ORDO-apk, path: ordo-android/app/build/outputs/apk/debug/*.apk}
